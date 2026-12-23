@@ -225,3 +225,12 @@ create policy "proofs read by privacy" on public.proofs for select using (
       where f.follower_id = auth.uid() and f.following_id = proofs.profile_id))
   )
 );
+
+-- Permisos de la API de datos (RLS sigue filtrando filas)
+grant select on public.categories, public.profiles, public.goals, public.proofs,
+  public.comments, public.reactions, public.follows, public.challenges,
+  public.challenge_participants to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.goals, public.proofs,
+  public.comments, public.reactions, public.follows, public.blocks,
+  public.challenges, public.challenge_participants, public.notifications,
+  public.reports, public.invites, public.settings to authenticated;
