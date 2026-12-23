@@ -411,8 +411,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 calc(44px + max(env(safe-
         </ol>
         <pre id="configSnippet">// En este mismo archivo, arriba del script principal:
 const CONFIG = {
-  supabaseUrl: "",      // ← URL del proyecto proofloop
-  supabaseAnonKey: ""   // ← clave pública anon / publishable
+  supabaseUrl: "https://tzrabtkiysepcphszcqw.supabase.co",      // ← URL del proyecto proofloop
+  supabaseAnonKey: "sb_publishable_XRioEjNDLY_Y_9k5oTWu-A_mc8-kilq"   // ← clave pública anon / publishable
 };</pre>
         <button class="btn ghost" id="copyConfig">Copiar este bloque</button>
         <div class="msg" id="copyMsg" role="status"></div>
@@ -442,8 +442,8 @@ const CONFIG = {
    ni la service_role en este archivo.
    ============================================================ */
 const CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://tzrabtkiysepcphszcqw.supabase.co",
+  supabaseAnonKey: "sb_publishable_XRioEjNDLY_Y_9k5oTWu-A_mc8-kilq"
 };
 
 (function(){
@@ -786,7 +786,7 @@ $("#proofForm").addEventListener("submit", function(e){
   if(!title || !body){ showMsg(msg, "Escribe un título y tu avance.", "err"); return; }
   $("#proofSubmit").disabled = true;
   sb.from("proofs").insert({
-    user_id: session.user.id,
+    profile_id: session.user.id,
     title: title,
     body: body,
     privacy: $("#proofPrivacy").value
@@ -808,7 +808,7 @@ function joinChallenge(id, btn){
     return;
   }
   btn.disabled = true; btn.textContent = "Uniéndote…";
-  sb.from("challenge_participants").insert({challenge_id:id, user_id:session.user.id}).then(function(r){
+  sb.from("challenge_participants").insert({challenge_id:id, profile_id:session.user.id}).then(function(r){
     if(r.error){ btn.disabled = false; btn.textContent = "No se pudo: " + r.error.message; }
     else btn.textContent = "Ya estás dentro ✓";
   });

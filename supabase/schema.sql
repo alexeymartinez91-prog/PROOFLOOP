@@ -187,3 +187,41 @@ create policy "own notifications" on public.notifications for all
 create policy "create reports" on public.reports for insert with check (reporter_id = auth.uid());
 create policy "own invites" on public.invites for all
   using (creator_id = auth.uid()) with check (creator_id = auth.uid());
+
+-- Categorías iniciales (8)
+insert into public.categories (slug, name) values
+  ('fitness','Fitness'),('salud','Salud'),('estudio','Estudio'),('trabajo','Trabajo'),
+  ('dinero','Dinero'),('creatividad','Creatividad'),('habitos','Hábitos'),('deporte','Deporte')
+on conflict (slug) do nothing;
+
+-- Perfil automático al registrarse
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare base text; uname text;
+begin
+  base := lower(regexp_replace(split_part(new.email,'@',1),'[^a-z0-9_]','','g'));
+  if base is null or length(base) < 3 then base := 'user'; end if;
+  uname := left(base, 24);
+  if exists (select 1 from public.profiles where username = uname) then
+    uname := left(base, 20) || '_' || left(replace(new.id::text,'-',''), 6);
+  end if;
+  insert into public.profiles (id, username, display_name)
+  values (new.id, uname, coalesce(new.raw_user_meta_data->>'display_name', uname))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Pruebas de seguidores visibles para quien sigue al autor
+drop policy if exists "public proofs read" on public.proofs;
+create policy "proofs read by privacy" on public.proofs for select using (
+  hidden = false and (
+    privacy = 'public'
+    or profile_id = auth.uid()
+    or (privacy = 'followers' and exists (
+      select 1 from public.follows f
+      where f.follower_id = auth.uid() and f.following_id = proofs.profile_id))
+  )
+);
