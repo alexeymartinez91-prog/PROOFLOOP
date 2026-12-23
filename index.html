@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>PROOFLOOP — Less promises. More proof.</title>
+<meta name="description" content="PROOFLOOP es la red social donde documentas objetivos, muestras avances reales, participas en desafíos de 7, 30 y 90 días y construyes reputación con tu progreso.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PROOFLOOP — Less promises. More proof.">
+<meta property="og:description" content="Documenta objetivos. Muestra avances reales. Construye reputación con tu progreso.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23080808'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23C0C0C0' stroke-width='7' stroke-dasharray='95 32' stroke-linecap='round' transform='rotate(-45 32 32)'/%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,{"name":"PROOFLOOP","short_name":"PROOFLOOP","start_url":".","display":"standalone","background_color":"%23080808","theme_color":"%23080808","icons":[]}'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,700;0,800;0,900;1,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<style>
+:root{
+  --black:#080808; --panel:#101010; --panel2:#161616; --line:#262626; --line2:#333;
+  --white:#FFFFFF; --silver:#C0C0C0; --grey:#777777; --grey2:#9a9a9a;
+  --ok:#7ee2a8; --warn:#f2c94c; --bad:#ff7a7a;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:var(--white);font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;cursor:pointer}
+:focus-visible{outline:2px solid var(--silver);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(8,8,8,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.14em;font-size:17px;text-decoration:none;min-height:44px}
+.logo svg{flex:none}
+.navlinks{display:flex;gap:4px;margin-left:auto}
+.navlinks a{text-decoration:none;color:var(--grey2);font-size:14px;font-weight:600;padding:12px 12px;border-radius:10px}
+.navlinks a:hover{color:var(--white);background:var(--panel2)}
+.status-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.dot.on{background:var(--ok)}
+@media(max-width:820px){.navlinks{display:none}.status-pill{margin-left:auto}}
+
+/* hero */
+.hero{padding:72px 0 56px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.hero{padding:44px 0 40px}}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;color:var(--grey2);text-transform:uppercase}
+h1{font-size:clamp(44px,8.5vw,96px);line-height:.95;margin:18px 0 22px;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+h1 .thin{color:transparent;-webkit-text-stroke:2px var(--silver)}
+h1 .silver{color:var(--silver)}
+.lede{font-size:clamp(16px,2.2vw,19px);line-height:1.6;color:var(--silver);max-width:34em;margin:0 0 30px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:14px 26px;font-weight:800;font-size:15px;text-decoration:none;border:1px solid var(--white);transition:transform .15s,background .15s,color .15s}
+.btn.solid{background:var(--white);color:var(--black)}
+.btn.solid:hover{background:var(--silver);border-color:var(--silver)}
+.btn.ghost{background:transparent;color:var(--white);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--silver)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.loop-card{border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,#141414,#0b0b0b);padding:28px}
+.loop-card h3{margin:0 0 6px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.loop-card p{color:var(--grey2);line-height:1.6;font-size:14.5px;margin:0}
+.ring-row{display:flex;align-items:center;gap:22px;margin:22px 0}
+.ring{transform:rotate(-90deg)}
+.ring .track{stroke:#222}
+.ring .bar{stroke:var(--silver);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring-label{font-size:13px;color:var(--grey2);line-height:1.5}
+.ring-label b{color:var(--white);font-size:22px;display:block}
+.loop-steps{display:grid;gap:0;margin-top:8px}
+.loop-steps div{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--silver)}
+.loop-steps span{font-family:"IBM Plex Mono",monospace;color:var(--grey);font-size:12px;padding-top:2px}
+
+/* sections */
+section{padding:64px 0;border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+h2{font-size:clamp(30px,5vw,48px);margin:10px 0 0;font-weight:900;letter-spacing:-.01em;text-transform:uppercase;line-height:1.02}
+.sec-head p{color:var(--grey2);line-height:1.6;max-width:30em;margin:0;font-size:15.5px}
+
+/* modules */
+.mod-layout{display:grid;grid-template-columns:300px 1fr;gap:20px}
+@media(max-width:820px){.mod-layout{grid-template-columns:1fr}}
+.mod-list{display:grid;gap:8px;align-content:start}
+@media(max-width:820px){.mod-list{grid-template-columns:1fr 1fr}.mod-list button{flex-direction:column;align-items:flex-start;gap:3px}}
+.mod-list button{text-align:left;background:transparent;border:1px solid var(--line);color:var(--grey2);border-radius:14px;padding:15px 18px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.mod-list button small{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--grey);font-weight:400}
+.mod-list button[aria-selected="true"]{background:var(--white);color:var(--black);border-color:var(--white)}
+.mod-list button[aria-selected="true"] small{color:#555}
+.mod-panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:32px;min-height:320px}
+.mod-panel h3{font-size:clamp(24px,3.5vw,34px);margin:0 0 12px;font-weight:900;text-transform:uppercase}
+.mod-panel>p{color:var(--silver);line-height:1.65;font-size:16px;max-width:38em;margin:0 0 22px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.feat div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--silver);background:var(--black)}
+.feat div b{color:var(--white);display:block;margin-bottom:4px;font-size:14.5px}
+
+/* live / discover */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.toolbar input[type="search"],.toolbar select{background:var(--panel);border:1px solid var(--line2);color:var(--white);border-radius:999px;padding:12px 18px;min-height:48px;font-size:15px}
+.toolbar input[type="search"]{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:1px solid var(--line2);background:transparent;color:var(--grey2);border-radius:999px;padding:10px 16px;font-weight:700;font-size:13.5px;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--white);color:var(--black);border-color:var(--white)}
+.empty{border:1px dashed var(--line2);border-radius:var(--radius);padding:44px 28px;text-align:center;color:var(--grey2);line-height:1.65}
+.empty b{color:var(--white);display:block;font-size:19px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:22px}
+.card h4{margin:0 0 8px;font-size:17px}
+.card p{color:var(--grey2);line-height:1.6;font-size:14.5px;margin:0 0 14px;white-space:pre-wrap;word-break:break-word}
+.card .meta{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--grey);display:flex;gap:12px;flex-wrap:wrap}
+.card img{width:100%;border-radius:12px;margin-bottom:14px;display:block}
+
+/* challenges */
+.durations{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:700px){.durations{grid-template-columns:1fr}}
+.dur{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:28px;text-align:left;color:var(--white);width:100%}
+.dur .num{font-size:56px;font-weight:900;line-height:1}
+.dur .unit{font-family:"IBM Plex Mono",monospace;color:var(--grey);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.dur p{color:var(--grey2);line-height:1.6;font-size:14.5px;margin:14px 0 0}
+.dur[aria-pressed="true"]{border-color:var(--silver);background:var(--panel2)}
+
+/* proof card studio */
+.studio{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+@media(max-width:900px){.studio{grid-template-columns:1fr}}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;margin-bottom:8px;color:var(--silver)}
+.field input,.field textarea,.field select{width:100%;background:var(--panel);border:1px solid var(--line2);color:var(--white);border-radius:12px;padding:13px 15px;font-size:15px;min-height:48px}
+.field textarea{min-height:96px;resize:vertical}
+.field input[disabled],.field textarea[disabled]{opacity:.5}
+canvas#cardCanvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line2);display:block;background:#0b0b0b}
+.fmt-row{display:flex;gap:8px;margin:14px 0}
+.note{font-size:13.5px;color:var(--grey2);line-height:1.6}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:30px;display:flex;flex-direction:column}
+.plan.featured{border-color:var(--silver);background:var(--panel2)}
+.plan h3{margin:0;font-size:15px;letter-spacing:.18em}
+.plan .price{font-size:30px;font-weight:900;margin:16px 0 4px}
+.plan .price-sub{color:var(--grey);font-size:13.5px;margin-bottom:20px}
+.plan ul{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:11px;color:var(--silver);font-size:14.5px;line-height:1.5}
+.plan ul li::before{content:"— ";color:var(--grey)}
+.plan .btn{margin-top:auto;width:100%}
+
+/* auth + connect */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:30px}
+.panel h3{margin:0 0 8px;font-size:22px;font-weight:900;text-transform:uppercase}
+.panel>p{color:var(--grey2);line-height:1.65;font-size:15px;margin:0 0 22px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.msg{border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.55;margin-top:16px;display:none}
+.msg.show{display:block}
+.msg.err{background:rgba(255,122,122,.1);border:1px solid rgba(255,122,122,.4);color:#ffb3b3}
+.msg.ok{background:rgba(126,226,168,.08);border:1px solid rgba(126,226,168,.35);color:#b7f0cd}
+.msg.info{background:rgba(192,192,192,.08);border:1px solid var(--line2);color:var(--silver)}
+.steps{counter-reset:step;display:grid;gap:0}
+.steps li{list-style:none;position:relative;padding:16px 0 16px 52px;border-top:1px solid var(--line);color:var(--silver);line-height:1.6;font-size:15px}
+.steps li:first-child{border-top:none}
+.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:14px;width:34px;height:34px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--white)}
+.steps{padding:0;margin:0}
+code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--black);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--silver);word-break:break-all}
+pre{background:var(--black);border:1px solid var(--line);border-radius:12px;padding:18px;white-space:pre-wrap;word-break:break-word;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.7;color:var(--silver);margin:18px 0}
+footer{border-top:1px solid var(--line);padding:44px 0 calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;color:var(--grey);font-size:14px;line-height:1.7}
+.foot a{color:var(--silver);text-decoration:none;padding:6px 0;display:inline-block}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="PROOFLOOP, ir arriba">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#333" stroke-width="7"/><circle cx="32" cy="32" r="22" fill="none" stroke="#C0C0C0" stroke-width="7" stroke-dasharray="104 35" stroke-linecap="round" transform="rotate(-45 32 32)"/></svg>
+      PROOFLOOP
+    </a>
+    <nav class="navlinks" aria-label="Secciones">
+      <a href="#modulos">Módulos</a>
+      <a href="#discover">Discover</a>
+      <a href="#desafios">Desafíos</a>
+      <a href="#proof-card">Proof Card</a>
+      <a href="#planes">Planes</a>
+      <a href="#cuenta">Cuenta</a>
+    </nav>
+    <div class="status-pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Supabase sin conectar</span></div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Red social de progreso real</div>
+        <h1>Less <span class="thin">promises.</span><br>More <span class="silver">proof.</span></h1>
+        <p class="lede">PROOFLOOP es donde documentas tus objetivos, muestras avances reales, participas en desafíos y construyes reputación con tu progreso — no con lo que prometes, sino con lo que demuestras.</p>
+        <div class="cta-row">
+          <a class="btn solid" href="#cuenta">Crear mi cuenta</a>
+          <a class="btn ghost" href="#discover">Explorar Discover</a>
+        </div>
+        <p class="note" style="margin-top:18px" id="heroNote">La web pública está construida y lista para conectar. El registro se activa en cuanto se enlaza el proyecto Supabase de PROOFLOOP.</p>
+      </div>
+      <div class="loop-card">
+        <h3>El loop</h3>
+        <p>Un ciclo simple que se repite cada día que avanzas.</p>
+        <div class="ring-row">
+          <svg class="ring" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
+            <circle class="track" cx="55" cy="55" r="46" fill="none" stroke-width="10"/>
+            <circle class="bar" id="ringBar" cx="55" cy="55" r="46" fill="none" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="289"/>
+          </svg>
+          <div class="ring-label"><b id="ringPct">0%</b><span id="ringCaption">Toca cada paso para cerrar el loop</span></div>
+        </div>
+        <div class="loop-steps" id="loopSteps">
+          <div data-step><span>01</span> Define un objetivo claro</div>
+          <div data-step><span>02</span> Publica una Proof Update con evidencia</div>
+          <div data-step><span>03</span> La comunidad reacciona y comenta</div>
+          <div data-step><span>04</span> Tu constancia construye reputación</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULOS -->
+  <section id="modulos">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">La plataforma</div><h2>Módulos</h2></div>
+        <p>Todo lo que PROOFLOOP incluye. Toca cada módulo para ver qué hace exactamente.</p>
+      </div>
+      <div class="mod-layout">
+        <div class="mod-list" role="tablist" aria-label="Módulos de PROOFLOOP" id="modList"></div>
+        <div class="mod-panel" id="modPanel" role="tabpanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCOVER -->
+  <section id="discover">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Discover</div><h2>Avances reales</h2></div>
+        <p>El feed público de Proof Updates. Cuando Supabase esté conectado, aquí aparecerán las publicaciones reales de la comunidad.</p>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="Buscar en las Proof Updates…" aria-label="Buscar en las Proof Updates">
+        <select id="sortSelect" aria-label="Ordenar">
+          <option value="recent">Más recientes</option>
+          <option value="oldest">Más antiguas</option>
+        </select>
+      </div>
+      <div class="chips" id="categoryChips" aria-label="Categorías"></div>
+      <div id="feed"></div>
+    </div>
+  </section>
+
+  <!-- DESAFÍOS -->
+  <section id="desafios">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Challenges</div><h2>Desafíos 7 · 30 · 90</h2></div>
+        <p>Compromisos con fecha de inicio y de fin. Elige una duración para ver para qué sirve cada formato.</p>
+      </div>
+      <div class="durations" id="durations"></div>
+      <div style="height:20px"></div>
+      <div id="challengeList"></div>
+    </div>
+  </section>
+
+  <!-- PROOF CARD STUDIO -->
+  <section id="proof-card">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Proof Cards</div><h2>Crea tu tarjeta</h2></div>
+        <p>Genera una Proof Card con tu avance y descárgala en PNG, lista para Instagram o TikTok. Funciona ya, sin cuenta.</p>
+      </div>
+      <div class="studio">
+        <div>
+          <div class="field"><label for="pcName">Tu nombre o usuario</label><input id="pcName" maxlength="40" placeholder="@tuusuario" autocomplete="off"></div>
+          <div class="field"><label for="pcGoal">Objetivo</label><input id="pcGoal" maxlength="60" placeholder="Ej.: Correr 10 km sin parar" autocomplete="off"></div>
+          <div class="field"><label for="pcProof">Tu avance de hoy</label><textarea id="pcProof" maxlength="180" placeholder="Ej.: Día 14. 7,2 km en 38 minutos. Mejor marca hasta ahora."></textarea></div>
+          <div class="field"><label for="pcDay">Día del desafío (opcional)</label><input id="pcDay" type="number" min="1" max="999" placeholder="14"></div>
+          <p class="note">La tarjeta se genera en tu dispositivo. Nada de lo que escribas aquí se envía a ningún servidor.</p>
+        </div>
+        <div>
+          <canvas id="cardCanvas" width="1080" height="1350" aria-label="Vista previa de tu Proof Card"></canvas>
+          <div class="fmt-row" role="group" aria-label="Formato de la tarjeta">
+            <button class="chip" data-fmt="4:5" aria-pressed="true">4:5 · Post</button>
+            <button class="chip" data-fmt="9:16" aria-pressed="false">9:16 · Story/TikTok</button>
+            <button class="chip" data-fmt="1:1" aria-pressed="false">1:1 · Cuadrada</button>
+          </div>
+          <button class="btn solid" id="downloadCard" style="width:100%">Descargar PNG</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANES -->
+  <section id="planes">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Planes</div><h2>Free · Pro · Business</h2></div>
+        <p>La estructura de planes está preparada. Todavía no hay cobro activo ni precios cerrados: nadie paga nada hoy.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>FREE</h3>
+          <div class="price">0 €</div>
+          <div class="price-sub">Para siempre</div>
+          <ul>
+            <li>Perfil público y My Journey</li>
+            <li>Proof Updates con foto y privacidad</li>
+            <li>Desafíos de 7, 30 y 90 días</li>
+            <li>Comunidad: seguir, comentar, reaccionar</li>
+            <li>Proof Cards descargables</li>
+          </ul>
+          <a class="btn ghost" href="#cuenta">Empezar gratis</a>
+        </div>
+        <div class="plan featured">
+          <h3>PRO</h3>
+          <div class="price">Próximamente</div>
+          <div class="price-sub">Precio aún sin fijar · sin cobro activo</div>
+          <ul>
+            <li>Estadísticas avanzadas de tu Journey</li>
+            <li>Creator Hub completo</li>
+            <li>Personalización avanzada del perfil</li>
+            <li>Diseños extra de Proof Cards</li>
+            <li>Herramientas para creadores</li>
+          </ul>
+          <button class="btn solid" data-plan="PRO">Quiero PRO</button>
+        </div>
+        <div class="plan">
+          <h3>BUSINESS</h3>
+          <div class="price">Próximamente</div>
+          <div class="price-sub">Precio aún sin fijar · sin cobro activo</div>
+          <ul>
+            <li>Comunidades y marcas</li>
+            <li>Desafíos organizados para tu audiencia</li>
+            <li>Panel de organizador</li>
+            <li>Estadísticas de participación</li>
+          </ul>
+          <button class="btn ghost" data-plan="BUSINESS">Quiero BUSINESS</button>
+        </div>
+      </div>
+      <div class="msg info" id="planMsg" role="status"></div>
+    </div>
+  </section>
+
+  <!-- CUENTA + CONEXIÓN -->
+  <section id="cuenta">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Cuenta</div><h2>Entra en PROOFLOOP</h2></div>
+        <p>Registro e inicio de sesión con email mediante Supabase Auth, con recuperación de contraseña.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3 id="authTitle">Tu cuenta</h3>
+          <p id="authIntro">Comprobando el estado de la conexión…</p>
+          <div class="tabs" role="tablist" aria-label="Acceso">
+            <button class="chip" data-auth-tab="login" aria-pressed="true">Iniciar sesión</button>
+            <button class="chip" data-auth-tab="register" aria-pressed="false">Crear cuenta</button>
+            <button class="chip" data-auth-tab="recover" aria-pressed="false">Recuperar contraseña</button>
+          </div>
+          <form id="authForm" novalidate>
+            <div class="field" id="nameField" hidden><label for="authName">Nombre visible</label><input id="authName" autocomplete="name" maxlength="60"></div>
+            <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="tu@email.com"></div>
+            <div class="field" id="passField"><label for="authPass">Contraseña</label><input id="authPass" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres"></div>
+            <button class="btn solid" type="submit" id="authSubmit" style="width:100%">Iniciar sesión</button>
+          </form>
+          <div class="msg" id="authMsg" role="status"></div>
+          <div id="sessionBox" hidden>
+            <p class="note" id="sessionInfo"></p>
+            <button class="btn ghost" id="logoutBtn" style="width:100%">Cerrar sesión</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Publicar una Proof Update</h3>
+          <p id="publishIntro">Cuando haya conexión y sesión iniciada, podrás publicar tu avance desde aquí.</p>
+          <form id="proofForm" novalidate>
+            <div class="field"><label for="proofTitle">Título</label><input id="proofTitle" maxlength="90" placeholder="Ej.: Día 14 — mejor marca"></div>
+            <div class="field"><label for="proofBody">Tu avance</label><textarea id="proofBody" maxlength="1000" placeholder="Qué has hecho hoy, con datos reales."></textarea></div>
+            <div class="field"><label for="proofPrivacy">Privacidad</label>
+              <select id="proofPrivacy">
+                <option value="public">Pública — visible en Discover</option>
+                <option value="followers">Solo seguidores</option>
+                <option value="private">Privada — solo yo</option>
+              </select>
+            </div>
+            <button class="btn solid" type="submit" id="proofSubmit" style="width:100%">Publicar Proof Update</button>
+          </form>
+          <div class="msg" id="proofMsg" role="status"></div>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+      <div class="panel">
+        <h3>Cómo se conecta esta web</h3>
+        <p>Esta página ya trae el cliente de Supabase integrado. Solo falta enlazarla con el proyecto propio de PROOFLOOP:</p>
+        <ol class="steps">
+          <li>Crear en Supabase un proyecto nuevo y separado llamado <code>proofloop</code>. La contraseña de la base de datos la pone el propietario y no se comparte.</li>
+          <li>Ejecutar <code>supabase/schema.sql</code> del repositorio en el SQL Editor: crea las 14 tablas (profiles, categories, goals, proofs, comments, reactions, follows, blocks, challenges, challenge_participants, notifications, reports, invites, settings) con sus políticas RLS.</li>
+          <li>Pegar la <b>URL del proyecto</b> y la <b>clave pública (anon / publishable)</b> en la constante <code>CONFIG</code> de este archivo. La clave secreta o <code>service_role</code> nunca va en la web.</li>
+          <li>Publicar el archivo en GitHub Pages y probar en real: registro, publicar una prueba, privacidad, seguir y comentar.</li>
+        </ol>
+        <pre id="configSnippet">// En este mismo archivo, arriba del script principal:
+const CONFIG = {
+  supabaseUrl: "",      // ← URL del proyecto proofloop
+  supabaseAnonKey: ""   // ← clave pública anon / publishable
+};</pre>
+        <button class="btn ghost" id="copyConfig">Copiar este bloque</button>
+        <div class="msg" id="copyMsg" role="status"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b style="color:var(--white);letter-spacing:.14em">PROOFLOOP</b><br>
+      Less promises. More proof.
+    </div>
+    <div>
+      <a href="#modulos">Módulos</a> · <a href="#discover">Discover</a> · <a href="#desafios">Desafíos</a> · <a href="#planes">Planes</a> · <a href="#cuenta">Cuenta</a>
+    </div>
+    <div id="footStatus">Estado: Supabase sin conectar.</div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN PÚBLICA DE SUPABASE
+   Pega aquí la URL y la clave PÚBLICA (anon / publishable) del
+   proyecto Supabase "proofloop". Nunca pongas la clave secreta
+   ni la service_role en este archivo.
+   ============================================================ */
+const CONFIG = {
+  supabaseUrl: "",
+  supabaseAnonKey: ""
+};
+
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var connected = Boolean(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
+var sb = null, session = null;
+var proofs = [], categories = [], challenges = [], activeCategory = "all";
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtDate(d){ if(!d) return ""; var t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}); }
+function showMsg(el, text, kind){ el.textContent = text; el.className = "msg show " + (kind || "info"); }
+
+/* ---------- estado de conexión ---------- */
+function renderStatus(){
+  $("#statusDot").className = "dot" + (connected ? " on" : "");
+  $("#statusText").textContent = connected ? "Supabase conectado" : "Supabase sin conectar";
+  $("#footStatus").textContent = connected
+    ? "Estado: conectado a Supabase. Los datos que ves son reales."
+    : "Estado: Supabase sin conectar. Sin usuarios ni datos inventados.";
+  $("#heroNote").textContent = connected
+    ? "Registro abierto: crea tu cuenta y publica tu primera Proof Update."
+    : "La web pública está construida y lista para conectar. El registro se activa en cuanto se enlaza el proyecto Supabase de PROOFLOOP.";
+  $("#authIntro").textContent = connected
+    ? "Crea tu cuenta o inicia sesión. Tu email nunca se muestra en páginas públicas."
+    : "El registro está preparado pero desactivado: falta enlazar el proyecto Supabase (URL + clave pública). En cuanto se conecte, estos formularios funcionarán de verdad.";
+  $("#publishIntro").textContent = connected
+    ? "Publica tu avance. Tú eliges quién puede verlo."
+    : "Cuando haya conexión y sesión iniciada, podrás publicar tu avance desde aquí. Ahora mismo el formulario está desactivado para no fingir publicaciones.";
+  var dis = !connected;
+  ["#authName","#authEmail","#authPass","#authSubmit","#proofTitle","#proofBody","#proofPrivacy","#proofSubmit"].forEach(function(s){ $(s).disabled = dis; });
+  $("#searchInput").disabled = dis;
+  $("#sortSelect").disabled = dis;
+}
+
+/* ---------- loop interactivo ---------- */
+var loopDone = 0, totalSteps = 4, circumference = 289;
+$$("#loopSteps [data-step]").forEach(function(el, i){
+  el.style.cursor = "pointer"; el.setAttribute("role","button"); el.setAttribute("tabindex","0");
+  el.setAttribute("aria-label","Paso " + (i+1) + ": marcar como hecho");
+  function toggle(){
+    var on = el.dataset.on === "1";
+    el.dataset.on = on ? "" : "1";
+    el.style.color = on ? "" : "#fff";
+    loopDone += on ? -1 : 1;
+    var pct = Math.round(loopDone / totalSteps * 100);
+    $("#ringBar").style.strokeDashoffset = circumference - circumference * loopDone / totalSteps;
+    $("#ringPct").textContent = pct + "%";
+    $("#ringCaption").textContent = loopDone === totalSteps
+      ? "Loop cerrado. Mañana, otra prueba."
+      : "Toca cada paso para cerrar el loop";
+  }
+  el.addEventListener("click", toggle);
+  el.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
+});
+
+/* ---------- módulos ---------- */
+var MODULES = [
+  {id:"discover", name:"Discover", tag:"Feed público",
+   desc:"El escaparate de PROOFLOOP: Proof Updates públicas, búsqueda de personas, categorías y trayectorias que están avanzando ahora mismo.",
+   feats:[["Feed público","Avances reales de la comunidad"],["Búsqueda","Encuentra personas y objetivos"],["Categorías","Deporte, estudio, negocio, hábitos…"],["Tendencias","Lo que más constancia está generando"]]},
+  {id:"journey", name:"My Journey", tag:"Tu trayectoria",
+   desc:"Tu perfil como historia: biografía, objetivos, historial de avances y estadísticas de constancia en orden cronológico.",
+   feats:[["Perfil personal","Quién eres y qué persigues"],["Objetivos","Metas con fecha y estado"],["Historial","Cada prueba, en orden"],["Estadísticas","Racha, actividad y logros"]]},
+  {id:"updates", name:"Proof Updates", tag:"Publicaciones",
+   desc:"La unidad básica de PROOFLOOP: una publicación con texto, imagen y evidencia opcional. Edítala o elimínala cuando quieras, con la privacidad que tú elijas.",
+   feats:[["Texto e imagen","Cuenta el avance y muéstralo"],["Evidencia","Datos, marcas, capturas"],["Privacidad","Pública, seguidores o privada"],["Control total","Editar y eliminar siempre"]]},
+  {id:"cards", name:"Proof Cards", tag:"Para compartir",
+   desc:"Tarjetas visuales con tu avance, listas para descargar y compartir en Instagram y TikTok con enlace a tu perfil público. Pruébalo abajo: ya funciona.",
+   feats:[["Diseño profesional","Identidad PROOFLOOP"],["Formatos","4:5, 9:16 y cuadrada"],["Descarga PNG","Sin marca de agua"],["Enlace al perfil","Quien la vea, te encuentra"]]},
+  {id:"challenges", name:"Challenges", tag:"7 · 30 · 90 días",
+   desc:"Desafíos con duración cerrada: crea el tuyo o únete a uno, registra tus avances y completa el ciclo para ganar el logro.",
+   feats:[["Tres duraciones","7, 30 y 90 días"],["Participantes","Seguimiento en tiempo real"],["Registro diario","Una prueba por día"],["Logros","Al completar el desafío"]]},
+  {id:"community", name:"Community", tag:"Personas",
+   desc:"Sigue a quien te inspira, comenta, reacciona y recibe notificaciones. Con bloqueo y denuncia para mantener la comunidad sana.",
+   feats:[["Seguir / dejar de seguir","Tu círculo de constancia"],["Comentarios y reacciones","Apoyo real, no solo likes"],["Notificaciones","Lo importante, sin ruido"],["Seguridad","Bloquear y denunciar"]]},
+  {id:"leaderboard", name:"Leaderboard", tag:"Constancia",
+   desc:"Clasificaciones por categoría que premian participación, constancia y logros — no solo popularidad. Quien aparece cada día, sube.",
+   feats:[["Por categoría","Compite en lo tuyo"],["Constancia","Días activos y rachas"],["Logros","Desafíos completados"],["Filtros temporales","Semana, mes, total"]]},
+  {id:"creator", name:"Creator Hub", tag:"Panel pro",
+   desc:"El panel profesional para creadores: seguidores, visualizaciones, interacciones y rendimiento de cada publicación, con personalización del perfil.",
+   feats:[["Audiencia","Seguidores y crecimiento"],["Rendimiento","Qué prueba funciona mejor"],["Interacciones","Comentarios y reacciones"],["Personalización","Tu perfil, tu marca"]]}
+];
+var modList = $("#modList"), modPanel = $("#modPanel");
+MODULES.forEach(function(m, i){
+  var b = document.createElement("button");
+  b.setAttribute("role","tab");
+  b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+  b.innerHTML = "<span>" + esc(m.name) + "</span><small>" + esc(m.tag) + "</small>";
+  b.addEventListener("click", function(){
+    $$("#modList button").forEach(function(x){ x.setAttribute("aria-selected","false"); });
+    b.setAttribute("aria-selected","true");
+    renderModule(m);
+  });
+  modList.appendChild(b);
+});
+function renderModule(m){
+  modPanel.innerHTML = "<h3>" + esc(m.name) + "</h3><p>" + esc(m.desc) + "</p><div class='feat'>" +
+    m.feats.map(function(f){ return "<div><b>" + esc(f[0]) + "</b>" + esc(f[1]) + "</div>"; }).join("") + "</div>";
+}
+renderModule(MODULES[0]);
+
+/* ---------- desafíos: duraciones ---------- */
+var DURATIONS = [
+  {days:7, title:"Arranque", desc:"Una semana para crear el hábito y demostrarte que puedes aparecer cada día. Ideal para empezar."},
+  {days:30, title:"Constancia", desc:"Un mes completo de pruebas. Aquí la motivación se acaba y empieza la disciplina: eso es lo que se ve."},
+  {days:90, title:"Transformación", desc:"Noventa días dan para un cambio visible y medible. La trayectoria completa, documentada día a día."}
+];
+var durWrap = $("#durations");
+DURATIONS.forEach(function(d, i){
+  var b = document.createElement("button");
+  b.className = "dur"; b.setAttribute("aria-pressed", i === 1 ? "true" : "false");
+  b.innerHTML = "<div class='num'>" + d.days + "</div><div class='unit'>días · " + esc(d.title) + "</div><p>" + esc(d.desc) + "</p>";
+  b.addEventListener("click", function(){
+    $$("#durations .dur").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true");
+    renderChallenges(d.days);
+  });
+  durWrap.appendChild(b);
+});
+
+/* ---------- feed / desafíos (datos reales o vacío honesto) ---------- */
+function emptyBox(title, text){
+  return "<div class='empty'><b>" + esc(title) + "</b>" + esc(text) + "</div>";
+}
+function renderFeed(){
+  var feed = $("#feed");
+  if(!connected){
+    feed.innerHTML = emptyBox("Todavía no hay publicaciones que mostrar",
+      "Discover se llenará con Proof Updates reales en cuanto Supabase esté conectado y la comunidad empiece a publicar. Aquí no verás usuarios ni avances inventados.");
+    return;
+  }
+  var q = $("#searchInput").value.trim().toLowerCase();
+  var list = proofs.filter(function(p){
+    var catOk = activeCategory === "all" || String(p.category_id || p.category || "") === String(activeCategory);
+    var qOk = !q || ((p.title || "") + " " + (p.body || p.content || "")).toLowerCase().indexOf(q) !== -1;
+    return catOk && qOk;
+  });
+  if($("#sortSelect").value === "oldest") list = list.slice().reverse();
+  if(!list.length){
+    feed.innerHTML = emptyBox("Sin resultados", "No hay Proof Updates públicas que coincidan. Sé la primera persona en publicar la tuya.");
+    return;
+  }
+  feed.innerHTML = "<div class='grid'>" + list.map(function(p){
+    var img = p.image_url ? "<img src='" + esc(p.image_url) + "' alt='Imagen de la Proof Update' loading='lazy'>" : "";
+    return "<article class='card'>" + img + "<h4>" + esc(p.title || "Proof Update") + "</h4><p>" +
+      esc(p.body || p.content || "") + "</p><div class='meta'><span>" + esc(fmtDate(p.created_at)) + "</span>" +
+      (p.category_name ? "<span>" + esc(p.category_name) + "</span>" : "") + "</div></article>";
+  }).join("") + "</div>";
+}
+function renderCategories(){
+  var wrap = $("#categoryChips");
+  var all = [{id:"all", name:"Todas"}].concat(categories);
+  wrap.innerHTML = "";
+  all.forEach(function(c){
+    var b = document.createElement("button");
+    b.className = "chip"; b.textContent = c.name || c.title || "Categoría";
+    b.setAttribute("aria-pressed", String(activeCategory) === String(c.id) ? "true" : "false");
+    b.disabled = !connected;
+    b.addEventListener("click", function(){ activeCategory = c.id; renderCategories(); renderFeed(); });
+    wrap.appendChild(b);
+  });
+}
+function renderChallenges(days){
+  var box = $("#challengeList");
+  if(!connected){
+    box.innerHTML = emptyBox("Desafíos de " + days + " días: aún sin conectar",
+      "Cuando Supabase esté enlazado, aquí verás los desafíos reales de " + days + " días y podrás unirte con tu cuenta.");
+    return;
+  }
+  var list = challenges.filter(function(c){ return !days || Number(c.duration_days || c.days) === days; });
+  if(!list.length){
+    box.innerHTML = emptyBox("No hay desafíos de " + days + " días todavía", "Crea el primero desde tu cuenta cuando inicies sesión.");
+    return;
+  }
+  box.innerHTML = "<div class='grid'>" + list.map(function(c){
+    return "<article class='card'><h4>" + esc(c.title || c.name || "Desafío") + "</h4><p>" + esc(c.description || "") +
+      "</p><div class='meta'><span>" + esc(c.duration_days || c.days || "") + " días</span><span>" + esc(fmtDate(c.starts_at || c.created_at)) + "</span></div>" +
+      "<div style='height:14px'></div><button class='btn ghost' data-join='" + esc(c.id) + "' style='width:100%'>Unirme al desafío</button></article>";
+  }).join("") + "</div>";
+  $$("#challengeList [data-join]").forEach(function(b){
+    b.addEventListener("click", function(){ joinChallenge(b.dataset.join, b); });
+  });
+}
+$("#searchInput").addEventListener("input", renderFeed);
+$("#sortSelect").addEventListener("change", renderFeed);
+
+/* ---------- proof card studio ---------- */
+var canvas = $("#cardCanvas"), ctx = canvas.getContext("2d"), fmt = "4:5";
+var SIZES = {"4:5":[1080,1350], "9:16":[1080,1920], "1:1":[1080,1080]};
+function wrapText(text, x, y, maxW, lineH, maxLines){
+  var words = String(text || "").split(/\s+/).filter(Boolean), line = "", lines = 0;
+  for(var i = 0; i < words.length; i++){
+    var test = line ? line + " " + words[i] : words[i];
+    if(ctx.measureText(test).width > maxW && line){
+      ctx.fillText(line, x, y); y += lineH; lines++; line = words[i];
+      if(lines >= maxLines - 1){ break; }
+    } else line = test;
+  }
+  if(line && lines < maxLines) ctx.fillText(line, x, y);
+  return y + lineH;
+}
+function drawCard(){
+  var size = SIZES[fmt], W = size[0], H = size[1];
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = "#080808"; ctx.fillRect(0,0,W,H);
+  var grad = ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,"rgba(192,192,192,0.14)"); grad.addColorStop(0.55,"rgba(192,192,192,0)");
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = "#2a2a2a"; ctx.lineWidth = 3; ctx.strokeRect(36,36,W-72,H-72);
+  /* anillo */
+  ctx.lineWidth = 20; ctx.lineCap = "round";
+  ctx.strokeStyle = "#262626"; ctx.beginPath(); ctx.arc(150,170,64,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "#C0C0C0"; ctx.beginPath(); ctx.arc(150,170,64,-Math.PI/2,-Math.PI/2 + Math.PI*1.55); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "900 54px Archivo, sans-serif"; ctx.textBaseline = "alphabetic";
+  ctx.fillText("PROOFLOOP", 250, 188);
+  ctx.fillStyle = "#777"; ctx.font = "500 30px 'IBM Plex Mono', monospace";
+  ctx.fillText("LESS PROMISES. MORE PROOF.", 252, 236);
+  var name = $("#pcName").value.trim() || "@tuusuario";
+  var goal = $("#pcGoal").value.trim() || "Tu objetivo aquí";
+  var proof = $("#pcProof").value.trim() || "Escribe tu avance de hoy y míralo convertido en tarjeta.";
+  var day = $("#pcDay").value.trim();
+  var y = Math.max(420, H * 0.34);
+  if(day){
+    ctx.fillStyle = "#C0C0C0"; ctx.font = "500 34px 'IBM Plex Mono', monospace";
+    ctx.fillText("DÍA " + day, 90, y); y += 30;
+  }
+  ctx.fillStyle = "#fff"; ctx.font = "900 76px Archivo, sans-serif";
+  y = wrapText(goal.toUpperCase(), 90, y + 80, W - 180, 88, 3);
+  ctx.fillStyle = "#C0C0C0"; ctx.font = "400 44px Archivo, sans-serif";
+  y = wrapText(proof, 90, y + 56, W - 180, 60, 5);
+  ctx.strokeStyle = "#333"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(90, H - 190); ctx.lineTo(W - 90, H - 190); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "700 42px Archivo, sans-serif";
+  ctx.fillText(name, 90, H - 118);
+  ctx.fillStyle = "#777"; ctx.font = "400 32px Archivo, sans-serif";
+  ctx.fillText(new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}), 90, H - 66);
+}
+["#pcName","#pcGoal","#pcProof","#pcDay"].forEach(function(s){ $(s).addEventListener("input", drawCard); });
+$$("[data-fmt]").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$("[data-fmt]").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true"); fmt = b.dataset.fmt; drawCard();
+  });
+});
+$("#downloadCard").addEventListener("click", function(){
+  drawCard();
+  var a = document.createElement("a");
+  a.download = "proofloop-card-" + fmt.replace(":","x") + ".png";
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawCard);
+drawCard();
+
+/* ---------- planes ---------- */
+$$("[data-plan]").forEach(function(b){
+  b.addEventListener("click", function(){
+    showMsg($("#planMsg"), "El plan " + b.dataset.plan + " está preparado pero aún no se puede contratar: no hay pasarela de pago activa ni precio fijado. Empieza con FREE y te avisaremos dentro de la plataforma cuando se abra.", "info");
+    $("#planMsg").scrollIntoView({behavior:"smooth", block:"center"});
+  });
+});
+
+/* ---------- copiar bloque de configuración ---------- */
+$("#copyConfig").addEventListener("click", function(){
+  var text = $("#configSnippet").textContent;
+  function done(){ showMsg($("#copyMsg"), "Bloque copiado. Pégalo en el archivo y rellena la URL y la clave pública de tu proyecto proofloop.", "ok"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ showMsg($("#copyMsg"), "No se pudo copiar automáticamente; selecciona el bloque y cópialo a mano.", "err"); });
+  } else showMsg($("#copyMsg"), "Selecciona el bloque de arriba y cópialo a mano.", "info");
+});
+
+/* ---------- auth ---------- */
+var authMode = "login";
+var AUTH_LABELS = {login:"Iniciar sesión", register:"Crear cuenta", recover:"Enviar enlace de recuperación"};
+$$("[data-auth-tab]").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$("[data-auth-tab]").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true");
+    authMode = b.dataset.authTab;
+    $("#nameField").hidden = authMode !== "register";
+    $("#passField").hidden = authMode === "recover";
+    $("#authSubmit").textContent = AUTH_LABELS[authMode];
+    $("#authPass").setAttribute("autocomplete", authMode === "register" ? "new-password" : "current-password");
+  });
+});
+function renderSession(){
+  var box = $("#sessionBox");
+  if(session && session.user){
+    box.hidden = false;
+    $("#sessionInfo").textContent = "Sesión iniciada como " + (session.user.email || "tu cuenta") + ". Ya puedes publicar Proof Updates y unirte a desafíos.";
+    $("#authForm").hidden = true;
+  } else {
+    box.hidden = true;
+    $("#authForm").hidden = false;
+  }
+}
+$("#authForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var msg = $("#authMsg");
+  if(!connected || !sb){ showMsg(msg, "Supabase todavía no está conectado: el registro se activará al enlazar el proyecto proofloop.", "info"); return; }
+  var email = $("#authEmail").value.trim(), pass = $("#authPass").value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ showMsg(msg, "Escribe un email válido.", "err"); return; }
+  if(authMode !== "recover" && pass.length < 8){ showMsg(msg, "La contraseña debe tener al menos 8 caracteres.", "err"); return; }
+  $("#authSubmit").disabled = true;
+  var done = function(){ $("#authSubmit").disabled = false; };
+  if(authMode === "login"){
+    sb.auth.signInWithPassword({email:email, password:pass}).then(function(r){
+      done();
+      if(r.error) showMsg(msg, "No se pudo iniciar sesión: " + r.error.message, "err");
+      else showMsg(msg, "Sesión iniciada. Bienvenido a PROOFLOOP.", "ok");
+    });
+  } else if(authMode === "register"){
+    var name = $("#authName").value.trim();
+    sb.auth.signUp({email:email, password:pass, options:{data:{display_name:name}}}).then(function(r){
+      done();
+      if(r.error) showMsg(msg, "No se pudo crear la cuenta: " + r.error.message, "err");
+      else showMsg(msg, "Cuenta creada. Si tu proyecto exige confirmación, revisa tu email para activarla.", "ok");
+    });
+  } else {
+    sb.auth.resetPasswordForEmail(email).then(function(r){
+      done();
+      if(r.error) showMsg(msg, "No se pudo enviar el enlace: " + r.error.message, "err");
+      else showMsg(msg, "Enlace de recuperación enviado a " + email + ".", "ok");
+    });
+  }
+});
+$("#logoutBtn").addEventListener("click", function(){
+  if(sb) sb.auth.signOut();
+});
+
+/* ---------- publicar proof ---------- */
+$("#proofForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var msg = $("#proofMsg");
+  if(!connected || !sb){ showMsg(msg, "Supabase todavía no está conectado: publicar se activará al enlazar el proyecto proofloop.", "info"); return; }
+  if(!session || !session.user){ showMsg(msg, "Inicia sesión primero para publicar tu Proof Update.", "err"); return; }
+  var title = $("#proofTitle").value.trim(), body = $("#proofBody").value.trim();
+  if(!title || !body){ showMsg(msg, "Escribe un título y tu avance.", "err"); return; }
+  $("#proofSubmit").disabled = true;
+  sb.from("proofs").insert({
+    user_id: session.user.id,
+    title: title,
+    body: body,
+    privacy: $("#proofPrivacy").value
+  }).then(function(r){
+    $("#proofSubmit").disabled = false;
+    if(r.error){ showMsg(msg, "No se pudo publicar: " + r.error.message, "err"); return; }
+    showMsg(msg, "Proof Update publicada. Aparecerá en Discover según su privacidad.", "ok");
+    $("#proofTitle").value = ""; $("#proofBody").value = "";
+    loadData();
+  });
+});
+
+/* ---------- unirse a desafío ---------- */
+function joinChallenge(id, btn){
+  if(!connected || !sb) return;
+  if(!session || !session.user){
+    btn.textContent = "Inicia sesión para unirte";
+    document.getElementById("cuenta").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Uniéndote…";
+  sb.from("challenge_participants").insert({challenge_id:id, user_id:session.user.id}).then(function(r){
+    if(r.error){ btn.disabled = false; btn.textContent = "No se pudo: " + r.error.message; }
+    else btn.textContent = "Ya estás dentro ✓";
+  });
+}
+
+/* ---------- carga de datos reales ---------- */
+function loadData(){
+  if(!sb) return;
+  sb.from("categories").select("*").then(function(r){ if(!r.error && r.data){ categories = r.data; renderCategories(); } });
+  sb.from("proofs").select("*").eq("privacy","public").order("created_at",{ascending:false}).limit(60)
+    .then(function(r){ if(!r.error && r.data){ proofs = r.data; renderFeed(); } });
+  sb.from("challenges").select("*").order("created_at",{ascending:false}).limit(60)
+    .then(function(r){ if(!r.error && r.data){ challenges = r.data; renderChallenges(30); } });
+}
+
+/* ---------- arranque ---------- */
+renderStatus();
+renderCategories();
+renderFeed();
+renderChallenges(30);
+renderSession();
+if(connected && window.supabase){
+  sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+  sb.auth.getSession().then(function(r){ session = r.data.session; renderSession(); });
+  sb.auth.onAuthStateChange(function(_e, s){ session = s; renderSession(); });
+  loadData();
+} else if(connected && !window.supabase){
+  $("#statusText").textContent = "Error cargando el cliente Supabase";
+}
+})();
+</script>
+</body>
+</html>
