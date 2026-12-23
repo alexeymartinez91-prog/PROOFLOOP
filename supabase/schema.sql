@@ -234,3 +234,9 @@ grant select, insert, update, delete on public.profiles, public.goals, public.pr
   public.comments, public.reactions, public.follows, public.blocks,
   public.challenges, public.challenge_participants, public.notifications,
   public.reports, public.invites, public.settings to authenticated;
+
+-- Rol de perfil (user/admin); nadie puede auto-ascenderse desde la API
+alter table public.profiles add column if not exists role text not null default 'user'
+  check (role in ('user','admin'));
+revoke update on public.profiles from authenticated;
+grant update (username, display_name, avatar_url, bio) on public.profiles to authenticated;
